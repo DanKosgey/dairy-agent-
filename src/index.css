@@ -1,0 +1,126 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system with balanced green theme */
+@layer base {
+  :root {
+    --background: 142 30% 95%;
+    --foreground: 142 30% 10%;
+
+    --card: 142 30% 98%;
+    --card-foreground: 142 30% 10%;
+ 
+    --popover: 142 30% 98%;
+    --popover-foreground: 142 30% 10%;
+ 
+    --primary: 142 55% 45%;
+    --primary-foreground: 142 30% 98%;
+ 
+    --secondary: 142 40% 40%;
+    --secondary-foreground: 142 30% 98%;
+ 
+    --muted: 142 20% 90%;
+    --muted-foreground: 142 20% 40%;
+ 
+    --accent: 142 50% 50%;
+    --accent-foreground: 142 30% 98%;
+ 
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 142 30% 85%;
+    --input: 142 30% 85%;
+    --ring: 142 55% 45%;
+ 
+    --radius: 0.5rem;
+  }
+ 
+  .dark {
+    --background: 142 30% 15%;
+    --foreground: 142 30% 98%;
+ 
+    --card: 142 30% 20%;
+    --card-foreground: 142 30% 98%;
+ 
+    --popover: 142 30% 20%;
+    --popover-foreground: 142 30% 98%;
+ 
+    --primary: 142 55% 45%;
+    --primary-foreground: 142 30% 98%;
+ 
+    --secondary: 142 40% 40%;
+    --secondary-foreground: 142 30% 98%;
+ 
+    --muted: 142 20% 25%;
+    --muted-foreground: 142 20% 70%;
+ 
+    --accent: 142 50% 50%;
+    --accent-foreground: 142 30% 98%;
+ 
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 142 30% 25%;
+    --input: 142 30% 25%;
+    --ring: 142 55% 45%;
+  }
+}
+
+/* Additional utility classes for the agri-tech theme */
+.ag-card {
+  @apply bg-gradient-to-b from-[hsl(142,30%,20%)] to-[hsl(142,30%,15%)];
+  box-shadow: 0 4px 15px rgba(0, 255, 157, 0.1);
+}
+
+.ag-button {
+  @apply bg-[hsl(142,55%,45%)] hover:bg-[hsl(142,55%,40%)] text-white transition-colors;
+}
+
+.ag-input {
+  @apply bg-[hsl(142,30%,25%)] border-[hsl(142,30%,30%)] text-white;
+}
+
+.ag-heading {
+  @apply text-[hsl(142,55%,45%)] font-bold;
+}
+
+.ag-text {
+  @apply text-[hsl(142,30%,90%)];
+}
+
+.ag-subtext {
+  @apply text-[hsl(142,20%,70%)];
+}
+
+/* Add smooth transitions */
+* {
+  @apply transition-colors duration-200;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Gradient backgrounds */
+.gradient-dairy {
+  background: linear-gradient(135deg, #3b82f6 0%, #10b981 100%);
+}
+
+.gradient-milk {
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+}
