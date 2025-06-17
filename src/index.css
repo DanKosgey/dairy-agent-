@@ -1,122 +1,262 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
 
-/* Definition of the design system with balanced green theme */
-@layer base {
-  :root {
-    --background: 142 30% 95%;
-    --foreground: 142 30% 10%;
-
-    --card: 142 30% 98%;
-    --card-foreground: 142 30% 10%;
- 
-    --popover: 142 30% 98%;
-    --popover-foreground: 142 30% 10%;
- 
-    --primary: 142 55% 45%;
-    --primary-foreground: 142 30% 98%;
- 
-    --secondary: 142 40% 40%;
-    --secondary-foreground: 142 30% 98%;
- 
-    --muted: 142 20% 90%;
-    --muted-foreground: 142 20% 40%;
- 
-    --accent: 142 50% 50%;
-    --accent-foreground: 142 30% 98%;
- 
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
-
-    --border: 142 30% 85%;
-    --input: 142 30% 85%;
-    --ring: 142 55% 45%;
- 
-    --radius: 0.5rem;
-  }
- 
-  .dark {
-    --background: 142 30% 15%;
-    --foreground: 142 30% 98%;
- 
-    --card: 142 30% 20%;
-    --card-foreground: 142 30% 98%;
- 
-    --popover: 142 30% 20%;
-    --popover-foreground: 142 30% 98%;
- 
-    --primary: 142 55% 45%;
-    --primary-foreground: 142 30% 98%;
- 
-    --secondary: 142 40% 40%;
-    --secondary-foreground: 142 30% 98%;
- 
-    --muted: 142 20% 25%;
-    --muted-foreground: 142 20% 70%;
- 
-    --accent: 142 50% 50%;
-    --accent-foreground: 142 30% 98%;
- 
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
-
-    --border: 142 30% 25%;
-    --input: 142 30% 25%;
-    --ring: 142 55% 45%;
-  }
+/* Base Theme Variables */
+:root {
+  --background: 142 30% 95%;
+  --foreground: 142 30% 10%;
+  --card: 142 30% 98%;
+  --card-foreground: 142 30% 10%;
+  --popover: 142 30% 98%;
+  --popover-foreground: 142 30% 10%;
+  --primary: 142 55% 45%;
+  --primary-foreground: 142 30% 98%;
+  --secondary: 142 40% 40%;
+  --secondary-foreground: 142 30% 98%;
+  --muted: 142 20% 90%;
+  --muted-foreground: 142 20% 40%;
+  --accent: 142 50% 50%;
+  --accent-foreground: 142 30% 98%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 142 30% 85%;
+  --input: 142 30% 85%;
+  --ring: 142 55% 45%;
+  --radius: 0.5rem;
 }
 
-/* Additional utility classes for the agri-tech theme */
+.dark {
+  --background: 142 30% 15%;
+  --foreground: 142 30% 98%;
+  --card: 142 30% 20%;
+  --card-foreground: 142 30% 98%;
+  --popover: 142 30% 20%;
+  --popover-foreground: 142 30% 98%;
+  --primary: 142 55% 45%;
+  --primary-foreground: 142 30% 98%;
+  --secondary: 142 40% 40%;
+  --secondary-foreground: 142 30% 98%;
+  --muted: 142 20% 25%;
+  --muted-foreground: 142 20% 70%;
+  --accent: 142 50% 50%;
+  --accent-foreground: 142 30% 98%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 142 30% 25%;
+  --input: 142 30% 25%;
+  --ring: 142 55% 45%;
+}
+
+/* Base Styles */
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+
+/* Glass Effects */
+.glass {
+  background: rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.2s ease;
+}
+
+.glass:hover {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.glass-dark {
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Grid Patterns */
+.bg-grid-white {
+  background-size: 40px 40px;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+}
+
+.bg-grid-dark {
+  background-size: 40px 40px;
+  background-image:
+    linear-gradient(to right, rgba(0, 0, 0, 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.1) 1px, transparent 1px);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(16, 185, 129, 0.3);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(16, 185, 129, 0.5);
+}
+
+/* Focus States */
+*:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.5);
+}
+
+/* Input Styles */
+.input {
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  transition: all 0.2s ease;
+}
+
+.input:focus {
+  background: rgba(0, 0, 0, 0.3);
+  border-color: rgba(16, 185, 129, 0.5);
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+}
+
+/* Button Styles */
+.btn-primary {
+  background: linear-gradient(to right, #10b981, #14b8a6);
+  color: white;
+  transition: all 0.2s ease;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(to right, #059669, #0d9488);
+}
+
+.btn-primary:active {
+  background: linear-gradient(to right, #047857, #0f766e);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-outline {
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  color: #10b981;
+  transition: all 0.2s ease;
+}
+
+.btn-outline:hover {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+.btn-outline:active {
+  background: rgba(16, 185, 129, 0.2);
+}
+
+.btn-outline:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Utility Classes */
+.text-gradient {
+  background: linear-gradient(to right, #10b981, #14b8a6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hover-scale {
+  transition: transform 0.3s ease;
+}
+
+.hover-scale:hover {
+  transform: scale(1.05);
+}
+
+.text-shadow {
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.text-shadow-lg {
+  text-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Animations */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes pulse-slow {
+  0%, 100% { opacity: 0.1; }
+  50% { opacity: 0.2; }
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Selection */
+::selection {
+  background: rgba(16, 185, 129, 0.2);
+  color: #10b981;
+}
+
+/* Agritech Theme Components */
 .ag-card {
-  @apply bg-gradient-to-b from-[hsl(142,30%,20%)] to-[hsl(142,30%,15%)];
+  background: linear-gradient(to bottom, hsl(142,30%,20%), hsl(142,30%,15%));
   box-shadow: 0 4px 15px rgba(0, 255, 157, 0.1);
 }
 
 .ag-button {
-  @apply bg-[hsl(142,55%,45%)] hover:bg-[hsl(142,55%,40%)] text-white transition-colors;
+  background-color: hsl(142,55%,45%);
+  color: white;
+  transition: background-color 0.2s ease;
+}
+
+.ag-button:hover {
+  background-color: hsl(142,55%,40%);
 }
 
 .ag-input {
-  @apply bg-[hsl(142,30%,25%)] border-[hsl(142,30%,30%)] text-white;
+  background-color: hsl(142,30%,25%);
+  border-color: hsl(142,30%,30%);
+  color: white;
 }
 
 .ag-heading {
-  @apply text-[hsl(142,55%,45%)] font-bold;
+  color: hsl(142,55%,45%);
+  font-weight: bold;
 }
 
 .ag-text {
-  @apply text-[hsl(142,30%,90%)];
+  color: hsl(142,30%,90%);
 }
 
 .ag-subtext {
-  @apply text-[hsl(142,20%,70%)];
+  color: hsl(142,20%,70%);
 }
 
-/* Add smooth transitions */
-* {
-  @apply transition-colors duration-200;
-}
-
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-
-/* Gradient backgrounds */
+/* Gradient Backgrounds */
 .gradient-dairy {
   background: linear-gradient(135deg, #3b82f6 0%, #10b981 100%);
 }

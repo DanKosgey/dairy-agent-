@@ -60,6 +60,11 @@ const menuItems = [
     url: "/admin/analytics",
     icon: BarChart3,
   },
+  {
+    title: "Errads Center",
+    url: "/admin/errads",
+    icon: BarChart3, // You can use a different icon if you want
+  },
 ];
 
 export function AdminSidebar() {
