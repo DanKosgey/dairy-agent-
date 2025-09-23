@@ -1,6 +1,6 @@
 import os
 from typing import Optional, Dict, Any, List
-from emergentintegrations import EmergentIntegrations
+from emergentintegrations.llm.chat import LlmChat
 import google.generativeai as genai
 import logging
 from datetime import datetime
@@ -13,8 +13,14 @@ class AIService:
         self.emergent_key = os.environ.get("EMERGENT_LLM_KEY", "sk-emergent-31a3e6cE6Dc7eEe1c1")
         self.emergent_client = None
         try:
-            self.emergent_client = EmergentIntegrations(api_key=self.emergent_key)
-            logger.info("AI Service initialized with Emergent LLM key")
+            if self.emergent_key:
+                # Create a default chat instance
+                self.emergent_client = LlmChat(
+                    api_key=self.emergent_key,
+                    session_id="default",
+                    system_message="You are a helpful AI assistant for DairyChain Pro dairy farm management system."
+                )
+                logger.info("AI Service initialized with Emergent LLM key")
         except Exception as e:
             logger.error(f"Failed to initialize Emergent AI Service: {e}")
         
