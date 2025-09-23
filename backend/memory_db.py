@@ -22,7 +22,7 @@ class MemoryDatabase:
             "id": admin_id,
             "username": "admin",
             "email": "admin@dairychain.pro",
-            "hashed_password": "$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW",  # password: admin123
+            "hashed_password": "$2b$12$iW8bQHofMIrkWlzwziaAG.8e2am32XhMYFRIyONx5/CZ7whqHhKki",  # password: admin123
             "full_name": "Admin User",
             "is_active": True,
             "is_admin": True,
