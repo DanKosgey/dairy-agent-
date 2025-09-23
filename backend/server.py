@@ -199,7 +199,7 @@ async def create_status_check(
     input_data: StatusCheckCreate,
     current_user = Depends(get_current_user)
 ):
-    status_check = await supabase_manager.create_status_check(input_data.client_name)
+    status_check = await memory_db.create_status_check(input_data.client_name)
     if not status_check:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -214,7 +214,7 @@ async def create_status_check(
 
 @api_router.get("/status", response_model=List[StatusCheckResponse])
 async def get_status_checks(current_user = Depends(get_current_user)):
-    status_checks = await supabase_manager.get_status_checks()
+    status_checks = await memory_db.get_status_checks()
     
     return [
         StatusCheckResponse(
