@@ -1,19 +1,46 @@
 import os
-from typing import Optional, Dict, Any
+from typing import Optional, Dict, Any, List
 from emergentintegrations import EmergentIntegrations
+import google.generativeai as genai
 import logging
+from datetime import datetime
 
 logger = logging.getLogger(__name__)
 
 class AIService:
     def __init__(self):
+        # Initialize Emergent LLM (primary)
         self.emergent_key = os.environ.get("EMERGENT_LLM_KEY", "sk-emergent-31a3e6cE6Dc7eEe1c1")
+        self.emergent_client = None
         try:
-            self.client = EmergentIntegrations(api_key=self.emergent_key)
+            self.emergent_client = EmergentIntegrations(api_key=self.emergent_key)
             logger.info("AI Service initialized with Emergent LLM key")
         except Exception as e:
-            logger.error(f"Failed to initialize AI Service: {e}")
-            self.client = None
+            logger.error(f"Failed to initialize Emergent AI Service: {e}")
+        
+        # Initialize Google Gemini (backup)
+        self.gemini_key = os.environ.get("GEMINI_API_KEY", "")
+        self.gemini_client = None
+        if self.gemini_key:
+            try:
+                genai.configure(api_key=self.gemini_key)
+                self.gemini_client = genai.GenerativeModel('gemini-pro')
+                logger.info("Gemini AI Service initialized as backup")
+            except Exception as e:
+                logger.error(f"Failed to initialize Gemini AI Service: {e}")
+        
+        # Determine which service to use
+        self.use_emergent = bool(self.emergent_client)
+        logger.info(f"AI Service ready - Primary: {'Emergent' if self.use_emergent else 'Gemini'}")
+
+    def _get_available_client(self):
+        """Get available AI client with fallback"""
+        if self.use_emergent and self.emergent_client:
+            return "emergent", self.emergent_client
+        elif self.gemini_client:
+            return "gemini", self.gemini_client
+        else:
+            return None, None
 
     async def generate_text(self, prompt: str, model: str = "gemini-pro") -> Optional[str]:
         """Generate text using the specified model"""
