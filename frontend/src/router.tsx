@@ -1,5 +1,6 @@
 import { createBrowserRouter, RouteObject } from 'react-router-dom';
 import Index from "./pages/Index";
+import Login from "./pages/Login";
 import AdminDashboard from "./pages/AdminDashboard";
 import FarmerPortal from "./pages/FarmerPortal";
 import AdminKYC from "./pages/AdminKYC";
