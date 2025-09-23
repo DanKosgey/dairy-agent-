@@ -18,7 +18,7 @@ if USE_PRODUCTION:
     print("🚀 DairyChain Pro Production Server Active")
 else:
     # Import and use legacy server (for fallback)
-    from server_original import app  
+    from server_simple import app  
     print("⚠️  DairyChain Pro Legacy Server Active")
 
 # Export the app for uvicorn
