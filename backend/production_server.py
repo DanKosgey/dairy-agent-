@@ -480,6 +480,82 @@ async def get_dashboard_stats(current_user = Depends(get_current_user)):
     return DashboardStats(**stats)
 
 # ===================
+# FILE UPLOAD ROUTES
+# ===================
+
+@api_router.post("/upload/image")
+async def upload_image(
+    file: UploadFile = File(...),
+    folder: str = Form("images"),
+    current_user = Depends(get_current_user)
+):
+    """Upload an image file"""
+    result = await file_service.upload_image(file, folder)
+    return result
+
+@api_router.post("/upload/document")
+async def upload_document(
+    file: UploadFile = File(...),
+    folder: str = Form("documents"),
+    current_user = Depends(get_current_user)
+):
+    """Upload a document file"""
+    result = await file_service.upload_document(file, folder)
+    return result
+
+@api_router.post("/farmers/{farmer_id}/kyc-upload")
+async def upload_farmer_kyc_document(
+    farmer_id: str,
+    file: UploadFile = File(...),
+    doc_type: str = Form("gov_id"),  # gov_id, selfie, etc.
+    current_user = Depends(get_current_user)
+):
+    """Upload KYC document for farmer"""
+    # Validate farmer exists
+    farmer = await db_service.get_farmer_by_id(farmer_id)
+    if not farmer:
+        raise HTTPException(status_code=404, detail="Farmer not found")
+    
+    # Upload document
+    folder = f"kyc/{farmer_id}"
+    if doc_type == "selfie":
+        result = await file_service.upload_image(file, folder)
+    else:
+        result = await file_service.upload_document(file, folder)
+    
+    # Update farmer record with document URL
+    if result and result.get("success"):
+        update_data = {}
+        if doc_type == "gov_id":
+            update_data["gov_id_url"] = result["url"]
+        elif doc_type == "selfie":
+            update_data["selfie_url"] = result["url"]
+        
+        if update_data and db_service.use_production and db_service.supabase:
+            db_service.supabase.table('farmers').update(update_data).eq('id', farmer_id).execute()
+    
+    return result
+
+@api_router.post("/collections/{collection_id}/photo")
+async def upload_collection_photo(
+    collection_id: str,
+    file: UploadFile = File(...),
+    current_user = Depends(get_current_user)
+):
+    """Upload photo for milk collection"""
+    # Upload photo
+    folder = f"collections/{collection_id}"
+    result = await file_service.upload_image(file, folder)
+    
+    # Update collection record with photo URL
+    if result and result.get("success") and db_service.use_production and db_service.supabase:
+        db_service.supabase.table('collections').update({
+            "photo_url": result["url"]
+        }).eq('id', collection_id).execute()
+    
+    return result
+
+# ===================
 # STATUS CHECK ROUTES (LEGACY SUPPORT)
 # ===================
 
