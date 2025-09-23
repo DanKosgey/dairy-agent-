@@ -105,7 +105,7 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
         raise credentials_exception
     
     username = token_data["username"]
-    user = await supabase_manager.get_user_by_username(username)
+    user = await memory_db.get_user_by_username(username)
     
     if user is None:
         raise credentials_exception
