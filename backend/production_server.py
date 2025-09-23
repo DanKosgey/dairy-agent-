@@ -20,6 +20,7 @@ from jose import JWTError, jwt
 # Import our services
 from database_service import db_service
 from ai_service import ai_service
+from file_service import file_service
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
