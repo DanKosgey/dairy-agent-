@@ -22,6 +22,10 @@ const routes: RouteObject[] = [
     element: <Index />,
   },
   {
+    path: "/login",
+    element: <Login />,
+  },
+  {
     path: "/features",
     element: <Features />,
   },
