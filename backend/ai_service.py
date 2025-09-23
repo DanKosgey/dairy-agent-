@@ -58,13 +58,15 @@ class AIService:
 
         try:
             if client_type == "emergent":
-                response = await client.completions.create(
-                    model=model,
-                    messages=[{"role": "user", "content": prompt}],
-                    max_tokens=1000,
-                    temperature=0.7
-                )
-                return response.choices[0].message.content
+                # Use the emergent chat client
+                from emergentintegrations.llm.chat import UserMessage
+                user_msg = UserMessage(text=prompt)
+                response = client.chat([user_msg])
+                
+                if response and hasattr(response, 'choices') and len(response.choices) > 0:
+                    return response.choices[0].message.content
+                else:
+                    return str(response) if response else None
             
             elif client_type == "gemini":
                 response = client.generate_content(prompt)
@@ -91,14 +93,24 @@ class AIService:
 
         try:
             if client_type == "emergent":
-                response = await client.completions.create(
-                    model=model,
-                    messages=messages,
-                    max_tokens=1000,
-                    temperature=0.7
-                )
+                from emergentintegrations.llm.chat import UserMessage
+                
+                # Convert messages to user message format (use last user message)
+                user_content = ""
+                for msg in messages:
+                    if msg.get('role') == 'user':
+                        user_content = msg.get('content', '')
+                
+                user_msg = UserMessage(text=user_content)
+                response = client.chat([user_msg])
+                
+                if response and hasattr(response, 'choices') and len(response.choices) > 0:
+                    content = response.choices[0].message.content
+                else:
+                    content = str(response) if response else "No response"
+                
                 return {
-                    "content": response.choices[0].message.content,
+                    "content": content,
                     "role": "assistant",
                     "model": f"{model}_emergent",
                     "timestamp": datetime.utcnow()
