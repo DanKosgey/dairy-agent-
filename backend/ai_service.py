@@ -43,50 +43,74 @@ class AIService:
             return None, None
 
     async def generate_text(self, prompt: str, model: str = "gemini-pro") -> Optional[str]:
-        """Generate text using the specified model"""
-        if not self.client:
-            logger.error("AI client not initialized")
+        """Generate text using available AI service"""
+        client_type, client = self._get_available_client()
+        
+        if not client:
+            logger.error("No AI client available")
             return None
 
         try:
-            response = await self.client.completions.create(
-                model=model,
-                messages=[
-                    {
-                        "role": "user", 
-                        "content": prompt
-                    }
-                ],
-                max_tokens=1000,
-                temperature=0.7
-            )
+            if client_type == "emergent":
+                response = await client.completions.create(
+                    model=model,
+                    messages=[{"role": "user", "content": prompt}],
+                    max_tokens=1000,
+                    temperature=0.7
+                )
+                return response.choices[0].message.content
             
-            return response.choices[0].message.content
+            elif client_type == "gemini":
+                response = client.generate_content(prompt)
+                return response.text
+            
         except Exception as e:
-            logger.error(f"Error generating text: {e}")
+            logger.error(f"Error generating text with {client_type}: {e}")
+            # Try fallback if primary fails
+            if client_type == "emergent" and self.gemini_client:
+                try:
+                    response = self.gemini_client.generate_content(prompt)
+                    return response.text
+                except Exception as e2:
+                    logger.error(f"Fallback Gemini also failed: {e2}")
             return None
 
-    async def chat_completion(self, messages: list, model: str = "gemini-pro") -> Optional[Dict[str, Any]]:
+    async def chat_completion(self, messages: List[Dict[str, str]], model: str = "gemini-pro") -> Optional[Dict[str, Any]]:
         """Generate chat completion"""
-        if not self.client:
-            logger.error("AI client not initialized")
+        client_type, client = self._get_available_client()
+        
+        if not client:
+            logger.error("No AI client available")
             return None
 
         try:
-            response = await self.client.completions.create(
-                model=model,
-                messages=messages,
-                max_tokens=1000,
-                temperature=0.7
-            )
+            if client_type == "emergent":
+                response = await client.completions.create(
+                    model=model,
+                    messages=messages,
+                    max_tokens=1000,
+                    temperature=0.7
+                )
+                return {
+                    "content": response.choices[0].message.content,
+                    "role": "assistant",
+                    "model": f"{model}_emergent",
+                    "timestamp": datetime.utcnow()
+                }
             
-            return {
-                "content": response.choices[0].message.content,
-                "role": "assistant",
-                "model": model
-            }
+            elif client_type == "gemini":
+                # Convert messages to single prompt for Gemini
+                prompt = "\n".join([f"{msg['role']}: {msg['content']}" for msg in messages])
+                response = client.generate_content(prompt)
+                return {
+                    "content": response.text,
+                    "role": "assistant", 
+                    "model": f"{model}_gemini",
+                    "timestamp": datetime.utcnow()
+                }
+            
         except Exception as e:
-            logger.error(f"Error in chat completion: {e}")
+            logger.error(f"Error in chat completion with {client_type}: {e}")
             return None
 
     async def analyze_farm_data(self, data: Dict[str, Any]) -> Optional[str]:
