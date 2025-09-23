@@ -58,15 +58,9 @@ class AIService:
 
         try:
             if client_type == "emergent":
-                # Use the emergent chat client
-                from emergentintegrations.llm.chat import UserMessage
-                user_msg = UserMessage(text=prompt)
-                response = client.chat([user_msg])
-                
-                if response and hasattr(response, 'choices') and len(response.choices) > 0:
-                    return response.choices[0].message.content
-                else:
-                    return str(response) if response else None
+                # Use the emergent send_message method
+                response = client.send_message(prompt)
+                return str(response) if response else None
             
             elif client_type == "gemini":
                 response = client.generate_content(prompt)
