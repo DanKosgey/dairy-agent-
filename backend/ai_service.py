@@ -93,21 +93,19 @@ class AIService:
 
         try:
             if client_type == "emergent":
-                from emergentintegrations.llm.chat import UserMessage
-                
                 # Convert messages to user message format (use last user message)
                 user_content = ""
                 for msg in messages:
                     if msg.get('role') == 'user':
                         user_content = msg.get('content', '')
                 
-                user_msg = UserMessage(text=user_content)
-                response = client.chat([user_msg])
+                # Use send_message method
+                response = client.send_message(user_content)
                 
-                if response and hasattr(response, 'choices') and len(response.choices) > 0:
-                    content = response.choices[0].message.content
+                if response:
+                    content = str(response)
                 else:
-                    content = str(response) if response else "No response"
+                    content = "No response"
                 
                 return {
                     "content": content,
