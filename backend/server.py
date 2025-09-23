@@ -119,7 +119,7 @@ async def root():
 
 @api_router.get("/health")
 async def health_check():
-    db_health = await supabase_manager.health_check()
+    db_health = await memory_db.health_check()
     return {
         "api": "healthy", 
         "database": db_health,
