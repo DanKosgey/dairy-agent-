@@ -5,18 +5,21 @@ from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.orm import sessionmaker, declarative_base
 from sqlalchemy.pool import NullPool
 import logging
+from dotenv import load_dotenv
+
+# Load environment variables
+load_dotenv()
 
 logger = logging.getLogger(__name__)
 
-# Supabase connection configuration
-SUPABASE_URL = "https://manrkcuhthlewyqcagas.supabase.co"
-SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1hbnJrY3VodGhsZXd5cWNhZ2FzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg2MTY2MDAsImV4cCI6MjA3NDE5MjYwMH0.z1VXHrhQlB3aU9ewOmSWpa3vjFIWcnPwhs7bzMwj5F8"
-
-# Database URL for PostgreSQL connection via Supabase
-DATABASE_URL = "postgresql://postgres:your_password@db.manrkcuhthlewyqcagas.supabase.co:5432/postgres"
+# Get database URL from environment
+DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql://postgres:dairychain2024@db.manrkcuhthlewyqcagas.supabase.co:5432/postgres")
 
 # For async operations
-ASYNC_DATABASE_URL = "postgresql+asyncpg://postgres:your_password@db.manrkcuhthlewyqcagas.supabase.co:5432/postgres"
+if DATABASE_URL.startswith("postgresql://"):
+    ASYNC_DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+asyncpg://")
+else:
+    ASYNC_DATABASE_URL = DATABASE_URL
 
 # SQLAlchemy setup
 Base = declarative_base()
