@@ -160,7 +160,7 @@ async def register_user(user_data: UserCreate):
 
 @api_router.post("/auth/login", response_model=TokenResponse)
 async def login_user(login_data: UserLogin):
-    user = await supabase_manager.get_user_by_username(login_data.username)
+    user = await memory_db.get_user_by_username(login_data.username)
     
     if not user or not verify_password(login_data.password, user["hashed_password"]):
         raise HTTPException(
