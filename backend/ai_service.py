@@ -135,9 +135,12 @@ class AIService:
     def get_health_status(self) -> Dict[str, Any]:
         """Get AI service health status"""
         return {
-            "status": "healthy" if self.client else "unhealthy",
-            "service": "EmergentIntegrations",
-            "key_configured": bool(self.emergent_key)
+            "status": "healthy" if (self.emergent_client or self.gemini_client) else "unhealthy",
+            "primary_service": "emergent" if self.use_emergent else "gemini",
+            "emergent_available": bool(self.emergent_client),
+            "gemini_available": bool(self.gemini_client),
+            "emergent_key_configured": bool(self.emergent_key),
+            "gemini_key_configured": bool(self.gemini_key)
         }
 
 # Global AI service instance
