@@ -106,13 +106,20 @@ class DatabaseService:
                 ).execute()
                 if result.data:
                     return result.data[0]
-                return None
+                # If no data found in Supabase, fall back to memory
+                logger.warning(f"User {username} not found in Supabase, falling back to memory database")
+                return await memory_db.get_user_by_username(username)
             else:
                 # Memory database fallback
                 return await memory_db.get_user_by_username(username)
         except Exception as e:
-            logger.error(f"Error getting user by username: {e}")
-            return None
+            logger.error(f"Error getting user by username from Supabase: {e}, falling back to memory database")
+            # Fall back to memory database on any error
+            try:
+                return await memory_db.get_user_by_username(username)
+            except Exception as e2:
+                logger.error(f"Error getting user from memory database: {e2}")
+                return None
 
     async def get_user_by_id(self, user_id: str) -> Optional[Dict[str, Any]]:
         """Get user by ID"""
