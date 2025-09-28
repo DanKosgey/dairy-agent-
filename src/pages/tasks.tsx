@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Task, TaskStatus } from '@/types/task';
 import { TaskCard } from '@/components/TaskCard';
 import { NewTaskForm } from '@/components/NewTaskForm';
@@ -6,115 +6,73 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
 import { Loader2 } from 'lucide-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { TasksAPI } from '@/api/tasks';
 
-// Temporary dummy data - replace with API calls
-const dummyTasks: Task[] = [
-  {
-    id: '1',
-    title: 'Dairy Equipment Maintenance',
-    description: 'Perform routine maintenance on milk processing equipment',
-    location: 'Processing Plant A',
-    budget: 25000,
-    status: 'pending',
-    createdBy: 'staff1',
-    evidenceUrls: [],
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-    priority: 'high',
-    deadline: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-  },
-  {
-    id: '2',
-    title: 'Quality Control Inspection',
-    description: 'Conduct quality checks on milk samples from morning collection',
-    location: 'Lab Room B',
-    budget: 15000,
-    status: 'in_progress',
-    createdBy: 'staff2',
-    approvedBy: 'admin1',
-    evidenceUrls: [],
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-    priority: 'medium',
-    deadline: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(),
-  },
-];
+// Backend-driven tasks
 
 export default function TasksPage() {
-  const [userRole] = useState<'staff' | 'admin'>('admin'); // Replace with actual auth
+  const [userRole] = useState<'staff' | 'admin'>('admin');
   const [activeTab, setActiveTab] = useState<TaskStatus>('pending');
-  const [tasks, setTasks] = useState<Task[]>(dummyTasks);
-  const [loading, setLoading] = useState(false);
   const { toast } = useToast();
+  const queryClient = useQueryClient();
 
-  // Fetch tasks based on role and status
-  useEffect(() => {
-    const fetchTasks = async () => {
-      setLoading(true);
-      try {
-        // Replace with actual API call
-        const response = await new Promise<Task[]>((resolve) => {
-          setTimeout(() => {
-            resolve(dummyTasks.filter(task => 
-              userRole === 'admin' ? task.status === activeTab 
-              : task.createdBy === 'staff1' // Replace with actual staff ID
-            ));
-          }, 1000);
-        });
-        setTasks(response);
-      } catch (error) {
-        console.error('Error fetching tasks:', error);
-        toast({
-          title: 'Error',
-          description: 'Failed to fetch tasks. Please try again.',
-          variant: 'destructive',
-        });
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchTasks();
-  }, [activeTab, userRole]);
+  const { data: tasks = [], isLoading: loading } = useQuery(
+    {
+      queryKey: ['tasks', activeTab],
+      queryFn: async () => await TasksAPI.getTasks(activeTab),
+      staleTime: 10_000,
+    }
+  );
 
-  const handleTaskAction = async (action: string, task: Task) => {
-    try {
-      // Replace with actual API calls
-      let newStatus: TaskStatus;
+  const mutation = useMutation({
+    mutationFn: async ({ action, task }: { action: 'approve' | 'reject' | 'start' | 'submit' | 'complete'; task: Task; }) => {
+      let updates: Partial<Task> = {};
       switch (action) {
         case 'approve':
-          newStatus = 'approved';
+          updates.status = 'approved';
           break;
         case 'start':
-          newStatus = 'in_progress';
+          updates.status = 'in_progress';
           break;
         case 'submit':
-          newStatus = 'evidence_submitted';
+          updates.status = 'evidence_submitted';
           break;
         case 'complete':
-          newStatus = 'completed';
+          updates.status = 'completed';
           break;
-        default:
-          return;
+        case 'reject':
+          updates.status = 'rejected';
+          break;
       }
-
-      // Optimistic update
-      setTasks(prev => prev.map(t => 
-        t.id === task.id ? { ...t, status: newStatus } : t
-      ));
-
-      toast({
-        title: 'Success',
-        description: `Task ${action}ed successfully!`,
-      });
-    } catch (error) {
-      console.error(`Error ${action}ing task:`, error);
-      toast({
-        title: 'Error',
-        description: `Failed to ${action} task. Please try again.`,
-        variant: 'destructive',
-      });
+      return await TasksAPI.updateTask(task.id, updates);
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['tasks'] });
+      toast({ title: 'Success', description: 'Task updated successfully' });
+    },
+    onError: (error) => {
+      console.error(error);
+      toast({ title: 'Error', description: 'Failed to update task', variant: 'destructive' });
     }
+  });
+
+  const handleTaskAction = async (action: 'approve' | 'reject' | 'start' | 'submit' | 'complete', task: Task) => {
+    await mutation.mutateAsync({ action, task });
   };
+
+  const createTaskMutation = useMutation({
+    mutationFn: async (data: Pick<Task, 'title' | 'description' | 'location' | 'budget'>) => {
+      return await TasksAPI.createTask(data);
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['tasks'] });
+      toast({ title: 'Success', description: 'Task submitted successfully!' });
+    },
+    onError: () => {
+      toast({ title: 'Error', description: 'Failed to submit task', variant: 'destructive' });
+    }
+  });
 
   return (
     <div className="container mx-auto p-6">
@@ -125,22 +83,9 @@ export default function TasksPage() {
       {userRole === 'staff' && (
         <NewTaskForm 
           onSubmit={async (data) => {
-            // Replace with actual API call
-            const newTask: Task = {
-              ...data,
-              id: Date.now().toString(),
-              status: 'pending',
-              createdBy: 'staff1', // Replace with actual staff ID
-              evidenceUrls: [],
-              createdAt: new Date().toISOString(),
-              updatedAt: new Date().toISOString(),
-            };
-            setTasks(prev => [...prev, newTask]);
-            toast({
-              title: 'Success',
-              description: 'Task submitted successfully!',
-            });
+            await createTaskMutation.mutateAsync(data);
           }}
+          isLoading={createTaskMutation.isPending}
         />
       )}
 
