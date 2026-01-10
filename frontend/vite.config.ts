@@ -11,7 +11,13 @@ export default defineConfig({
     },
   },
   build: {
-    outDir: 'dist',
-    sourcemap: true,
+    outDir: 'build'
   },
+
+  // Server configuration
+  server: {
+    port: 3000,
+    host: '0.0.0.0', // Explicitly bind to all interfaces
+    allowedHosts: true
+  }
 });

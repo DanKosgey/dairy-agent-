@@ -50,13 +50,13 @@ const Index = () => {
                   Features
                 </button>
               </Link>
-              <Link to="/staff">
+              <Link to="/login">
                 <button className="px-6 py-2.5 rounded-lg font-semibold
-                  bg-white text-blue-600 border-2 border-blue-600
-                  hover:bg-blue-50 transition-all
-                  shadow-lg hover:shadow-blue-500/30 flex items-center gap-2">
+                  bg-blue-600 text-white
+                  hover:bg-blue-700 transition-all
+                  shadow-lg hover:shadow-blue-500/50 flex items-center gap-2">
                   <Users className="h-4 w-4" />
-                  Staff Portal
+                  Login
                 </button>
               </Link>
               <Link to="/admin">
